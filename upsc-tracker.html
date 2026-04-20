@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>UPSC Prelims — 200 Day Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A63A;--gold-dim:#8A6E20;--bg:#0D0D0D;--bg2:#111111;
+  --bg3:#161616;--border:#1E1E1E;--text:#E8DCC8;--muted:#666;--dim:#444;
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:#1A1A1A}
+::-webkit-scrollbar-thumb{background:#333;border-radius:2px}
+
+/* HEADER */
+#header{background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 20px;position:sticky;top:0;z-index:100}
+.header-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.brand-title{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--gold);letter-spacing:.05em}
+.brand-sub{font-size:.68rem;color:var(--muted);letter-spacing:.18em;margin-top:2px}
+.header-right{display:flex;align-items:center;gap:16px}
+.progress-ring-wrap{position:relative;width:64px;height:64px}
+.progress-ring-wrap svg{transform:rotate(-90deg)}
+.ring-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.ring-pct{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--gold);line-height:1}
+.ring-label{font-size:.5rem;color:var(--muted);letter-spacing:.08em}
+.overall-label{text-align:right}
+.overall-num{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--text)}
+.overall-sub{font-size:.62rem;color:var(--muted)}
+.color-bar{display:flex;height:4px;border-radius:2px;overflow:hidden;background:#1A1A1A;margin-top:10px}
+.color-seg{height:100%;transition:opacity .3s}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.legend-item{display:flex;align-items:center;gap:4px}
+.legend-dot{width:7px;height:7px;border-radius:50%}
+.legend-label{font-size:.6rem;color:#555}
+
+/* LAYOUT */
+#layout{display:flex;min-height:calc(100vh - 130px)}
+
+/* SIDEBAR */
+#sidebar{width:195px;min-width:195px;background:var(--bg2);border-right:1px solid var(--border);padding:12px 0;overflow-y:auto;max-height:calc(100vh - 130px);position:sticky;top:130px}
+.sub-btn{width:100%;text-align:left;background:transparent;border:none;border-left:3px solid transparent;padding:10px 14px;cursor:pointer;transition:all .18s}
+.sub-btn:hover{background:#161616;transform:translateX(2px)}
+.sub-btn.active{border-left-color:var(--accent-color)}
+.sub-name{font-size:.76rem;font-weight:500}
+.sub-days-label{font-size:.6rem;color:var(--muted);margin-top:2px}
+.sub-progress-row{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.sub-pct{font-size:.63rem;color:#555}
+.sub-bar{height:2px;background:#1E1E1E;border-radius:1px;margin-top:4px;overflow:hidden}
+.sub-bar-fill{height:100%;border-radius:1px;transition:width .4s}
+
+/* MAIN */
+#main{flex:1;padding:20px;overflow-y:auto}
+.subj-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.subj-title{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700}
+.subj-meta{font-size:.72rem;color:var(--muted);margin-top:4px}
+.subj-pct-big{font-family:'Playfair Display',serif;font-size:2rem;line-height:1}
+.subj-pct-sub{font-size:.6rem;color:var(--muted);text-align:right;letter-spacing:.1em}
+
+.tip-box{background:#1A1500;border:1px solid #3A2A00;border-radius:6px;padding:10px 14px;margin-bottom:18px;font-size:.72rem;color:var(--gold);line-height:1.5}
+
+/* CHAPTERS */
+.chapters{display:flex;flex-direction:column;gap:8px}
+.ch-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;overflow:hidden;transition:border-color .2s}
+.ch-card.done{border-color:rgba(201,166,58,.3)}
+.ch-head{width:100%;background:none;border:none;cursor:pointer;padding:13px 15px;text-align:left;display:flex;align-items:center;gap:12px}
+.ch-head:hover{background:#161616}
+.ch-circle{width:22px;height:22px;border-radius:50%;border:2px solid #333;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:.6rem;color:#000;font-weight:700}
+.ch-info{flex:1}
+.ch-name{font-family:'Playfair Display',serif;font-size:.9rem;font-weight:600;color:#DDD;transition:color .2s}
+.ch-days{font-size:.62rem;color:var(--muted);margin-top:2px}
+.ch-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.ch-count{font-size:.72rem;color:#666;text-align:right}
+.ch-mini-bar{width:55px;height:3px;background:#1A1A1A;border-radius:2px;margin-top:3px;overflow:hidden}
+.ch-mini-fill{height:100%;border-radius:2px;transition:width .3s}
+.ch-arrow{color:#444;font-size:.75rem;transition:transform .2s;margin-left:4px}
+.ch-arrow.open{transform:rotate(90deg)}
+
+.task-list{border-top:1px solid #1A1A1A;padding:4px 0 8px}
+.task-row{display:flex;align-items:flex-start;gap:12px;padding:8px 16px 8px 20px;cursor:pointer;transition:background .15s}
+.task-row:hover{background:rgba(255,255,255,.03)}
+.task-check{width:17px;height:17px;border:2px solid #333;border-radius:4px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s;font-size:.6rem;font-weight:700;color:#000}
+.task-text{font-size:.79rem;color:#AAA;line-height:1.45;transition:all .15s}
+.task-text.done{color:#555;text-decoration:line-through}
+
+/* FOOTER */
+#footer{background:#0A0A0A;border-top:1px solid #1A1A1A;padding:9px 20px;text-align:center;font-size:.66rem;color:#444}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  #sidebar{width:150px;min-width:150px}
+  .sub-name{font-size:.7rem}
+  #main{padding:14px}
+  .subj-title{font-size:1.2rem}
+}
+@media(max-width:480px){
+  #layout{flex-direction:column}
+  #sidebar{width:100%;max-height:none;position:static;display:flex;flex-wrap:nowrap;overflow-x:auto;border-right:none;border-bottom:1px solid var(--border);padding:0}
+  .sub-btn{min-width:130px;border-left:none;border-bottom:3px solid transparent}
+  .sub-btn.active{border-bottom-color:var(--accent-color);border-left:none}
+  .sub-bar,.sub-progress-row{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div class="header-top">
+    <div>
+      <div class="brand-title">UPSC PRELIMS</div>
+      <div class="brand-sub">200-DAY CONQUEST PLAN</div>
+    </div>
+    <div class="header-right">
+      <div class="progress-ring-wrap">
+        <svg width="64" height="64" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#222" stroke-width="8"/>
+          <circle id="ring-circle" cx="60" cy="60" r="52" fill="none" stroke="#C9A63A" stroke-width="8"
+            stroke-dasharray="0 326.7" stroke-linecap="round"/>
+        </svg>
+        <div class="ring-text">
+          <div class="ring-pct" id="ring-pct">0%</div>
+          <div class="ring-label">DONE</div>
+        </div>
+      </div>
+      <div class="overall-label">
+        <div class="overall-sub">TASKS COMPLETED</div>
+        <div class="overall-num"><span id="done-count">0</span><span style="color:#444;font-size:.9rem"> / <span id="total-count">0</span></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="color-bar" id="color-bar"></div>
+  <div class="legend" id="legend"></div>
+</div>
+
+<div id="layout">
+  <div id="sidebar"></div>
+  <div id="main"></div>
+</div>
+
+<div id="footer">
+  📚 &nbsp;Laxmikanth (Polity) · Spectrum (History) · NCERT 6–12 (All Subjects) · Shankar IAS (Environment) · Ramesh Singh (Economy) · Nitin Singhania (Art &amp; Culture) · Vision IAS / Insights (Current Affairs)
+</div>
+
+<script>
+const SUBJECTS = [
+  {
+    id:"history", name:"History", icon:"🏛️", color:"#C97B3A", bg:"#1E0E02", days:"1–30", totalDays:30,
+    chapters:[
+      {id:"h1",name:"Pre-History & Indus Valley Civilization",days:"1–2",dayCount:2,tasks:["Read NCERT Class 6 Ch 1-3 & Old NCERT (R.S. Sharma)","Make structured notes on IVC towns, seals, trade, drainage","Solve 30 MCQs (PYQs priority — IVC asked every year)","Revise notes & flashcards"]},
+      {id:"h2",name:"Vedic Age & Later Vedic Period",days:"3–4",dayCount:2,tasks:["Read NCERT Class 6 Ch 4-5 + Spectrum Ch 2","Note: Rig Veda, Sabha/Samiti, Ashrama system, Gotra","Solve 30 MCQs","Revise & link to culture topics"]},
+      {id:"h3",name:"Jainism & Buddhism",days:"5",dayCount:1,tasks:["Read NCERT Class 6 Ch 6 + Spectrum","Note: Doctrines, Councils, Sects, Spread of both religions","Solve 25 MCQs","Revise — compare Jainism vs Buddhism in a table"]},
+      {id:"h4",name:"Mauryan Empire",days:"6–7",dayCount:2,tasks:["Read NCERT Class 6 Ch 7 + Spectrum + Ashoka chapters","Note: Administration, Dhamma, Arthashastra, Rock Edicts (locations)","Solve 35 MCQs (PYQ heavy — very high frequency topic)","Revise"]},
+      {id:"h5",name:"Post-Mauryan & Pre-Gupta Kingdoms",days:"8",dayCount:1,tasks:["Read Spectrum: Sungas, Satavahanas, Indo-Greeks, Kushanas","Note key rulers & their contributions to art/trade","Solve 25 MCQs","Revise"]},
+      {id:"h6",name:"Gupta Empire & Post-Gupta",days:"9",dayCount:1,tasks:["Read NCERT Class 11 Themes Ch 1 + Spectrum","Note: Golden Age achievements, Harsha's reign, Chalukyas","Solve 30 MCQs","Revise"]},
+      {id:"h7",name:"South Indian Kingdoms",days:"10",dayCount:1,tasks:["Read Spectrum: Pallavas, Cholas, Pandyas, Rashtrakutas","Note: Administration, Bhakti movement origins, Temple styles","Solve 25 MCQs","Revise"]},
+      {id:"h8",name:"Ancient Art, Architecture & Literature",days:"11–12",dayCount:2,tasks:["Read NCERT Fine Arts + Nitin Singhania Ch 1-4","Note: Cave paintings, Stupa styles, Temple types, Sangam literature","Solve 40 MCQs (Art MCQs appear every year)","Make visual chart comparing temple architecture styles"]},
+      {id:"h9",name:"Delhi Sultanate",days:"13–14",dayCount:2,tasks:["Read Spectrum Medieval + NCERT Class 7 Ch 3-5","Note: All 5 dynasties, Iqta system, Alauddin's market reforms","Solve 35 MCQs","Revise"]},
+      {id:"h10",name:"Vijayanagara & Bahmani Kingdoms",days:"15",dayCount:1,tasks:["Read Spectrum + NCERT Class 7 Ch 6","Note: Administration, Hampi architecture, Krishnadevaraya's reign","Solve 25 MCQs","Revise"]},
+      {id:"h11",name:"Bhakti & Sufi Movements",days:"16",dayCount:1,tasks:["Read Spectrum Ch + NCERT Class 7 Ch 8","Note: All saints, their teachings, regions & languages","Solve 30 MCQs","Revise — make saint → region → contribution table"]},
+      {id:"h12",name:"Mughal Empire",days:"17–18",dayCount:2,tasks:["Read Spectrum + NCERT Class 7 Ch 4-5","Note: All 6 rulers, Mansabdari, Zabti system, Din-i-Ilahi","Solve 40 MCQs (high frequency in Prelims)","Revise & connect to Mughal art/architecture"]},
+      {id:"h13",name:"Maratha Empire",days:"19",dayCount:1,tasks:["Read Spectrum + NCERT Class 7","Note: Shivaji's administration, Peshwas, Guerrilla warfare","Solve 25 MCQs","Revise"]},
+      {id:"h14",name:"Medieval Art, Architecture & Literature",days:"20",dayCount:1,tasks:["Read Nitin Singhania Ch 5-7","Note: Indo-Islamic architecture styles, Miniature painting schools","Solve 30 MCQs","Revise"]},
+      {id:"h15",name:"Advent of Europeans & British Expansion",days:"21–22",dayCount:2,tasks:["Read Spectrum Modern History Ch 1-4","Note: Chronology of battles, Subsidiary Alliance, Doctrine of Lapse","Solve 35 MCQs","Revise"]},
+      {id:"h16",name:"Economic Impact of British Rule",days:"23",dayCount:1,tasks:["Read Spectrum Ch 5-6 + Bipan Chandra excerpts","Note: Drain of Wealth, Deindustrialization, Land Revenue systems (Ryotwari, Mahalwari, Zamindari)","Solve 25 MCQs","Revise"]},
+      {id:"h17",name:"Socio-Religious Reform Movements",days:"24–25",dayCount:2,tasks:["Read Spectrum Ch 7","Note: All reformers, their organizations & contributions (table format is key)","Solve 35 MCQs","Revise — this topic appears every single year"]},
+      {id:"h18",name:"1857 Revolt & Peasant/Tribal Movements",days:"26",dayCount:1,tasks:["Read Spectrum Ch 8-9","Note: Causes, centres, leaders, impact of 1857 revolt","Solve 30 MCQs","Revise"]},
+      {id:"h19",name:"Early Nationalism to Non-Cooperation Movement",days:"27–28",dayCount:2,tasks:["Read Spectrum Ch 10-15","Note: Sessions of INC, Partition of Bengal, Gandhian movements timeline","Solve 40 MCQs (PYQ heavy)","Revise chronological timeline"]},
+      {id:"h20",name:"Civil Disobedience to Independence",days:"29",dayCount:1,tasks:["Read Spectrum Ch 16-22","Note: CDM, Quit India, Cabinet Mission, Partition events","Solve 35 MCQs","Revise"]},
+      {id:"h21",name:"World History & Full History Revision",days:"30",dayCount:1,tasks:["Read World History: WW1, WW2, Cold War, Decolonization (Spectrum)","Solve 50 mixed MCQs covering all of History","Identify weak areas & re-read targeted chapters","Quick revision of all History notes and 1-pagers"]}
+    ]
+  },
+  {
+    id:"geography", name:"Geography", icon:"🌏", color:"#4A9B6F", bg:"#021408", days:"31–55", totalDays:25,
+    chapters:[
+      {id:"g1",name:"Origin of Earth & Interior",days:"31",dayCount:1,tasks:["Read NCERT Class 11 Fundamentals Ch 1-3","Note: Theories of origin, layers of earth, seismic waves, isostasy","Solve 20 MCQs","Revise"]},
+      {id:"g2",name:"Geomorphology — Landforms & Rocks",days:"32–33",dayCount:2,tasks:["Read NCERT Class 11 Ch 3-6","Note: Rock types, Weathering, Erosional & Depositional features (fluvial, glacial, aeolian, coastal)","Draw and label landform diagrams","Solve 35 MCQs"]},
+      {id:"g3",name:"Climatology — Atmosphere & Climate",days:"34–35",dayCount:2,tasks:["Read NCERT Class 11 Ch 9-13","Note: Pressure belts, wind systems, Koppen classification, Cyclones (tropical vs temperate)","Solve 35 MCQs","Revise"]},
+      {id:"g4",name:"Oceanography",days:"36",dayCount:1,tasks:["Read NCERT Class 11 Ch 13-14","Note: Ocean currents (warm/cold), salinity, tides, El Niño/La Niña, ENSO","Solve 25 MCQs","Revise"]},
+      {id:"g5",name:"Biogeography & World Biomes",days:"37–38",dayCount:2,tasks:["Read NCERT Class 11 Ch 15-16","Note: All biomes — characteristics, flora, fauna, location","Practice marking biomes on blank world map","Solve 30 MCQs"]},
+      {id:"g6",name:"Physiographic Divisions of India",days:"39–40",dayCount:2,tasks:["Read NCERT Class 11 India Physical Environment Ch 1-2","Note: Himalayas (3 divisions), Northern Plains, Deccan Plateau, Coastal Plains, Islands","Practice India physical features map daily","Solve 30 MCQs"]},
+      {id:"g7",name:"Indian River Systems & Lakes",days:"41–42",dayCount:2,tasks:["Read NCERT Class 11 Ch 3","Note: Himalayan vs Peninsular rivers, tributaries, lakes, backwaters, wetlands","Mark all major rivers, dams & lakes on India map","Solve 35 MCQs"]},
+      {id:"g8",name:"Indian Climate & Monsoon",days:"43–44",dayCount:2,tasks:["Read NCERT Class 11 Ch 4","Note: Monsoon mechanism, onset/withdrawal, seasonal rainfall distribution","Note IMD divisions, drought-prone areas, Western Disturbances","Solve 30 MCQs"]},
+      {id:"g9",name:"Soils of India",days:"45",dayCount:1,tasks:["Read NCERT Class 11 Ch 5","Note: Alluvial, Black, Red, Laterite, Arid soils — properties & associated crops","Revise soil distribution map of India","Solve 25 MCQs"]},
+      {id:"g10",name:"Natural Vegetation & Wildlife",days:"46",dayCount:1,tasks:["Read NCERT Class 11 Ch 5-6","Note: Forest types (tropical, deciduous, montane), Wildlife corridors, Tiger reserves","Mark major national parks on India map","Solve 25 MCQs"]},
+      {id:"g11",name:"Minerals & Energy Resources",days:"47",dayCount:1,tasks:["Read NCERT Class 12 Ch 5","Note: Mineral belts (Iron ore, Coal, Bauxite, Mica), Energy resource locations","Mark mineral-rich states on map","Solve 25 MCQs"]},
+      {id:"g12",name:"Agriculture in India",days:"48",dayCount:1,tasks:["Read NCERT Class 12 Ch 4","Note: Kharif/Rabi/Zaid crops, major crop-growing regions, irrigation types","Practice crop distribution map","Solve 30 MCQs"]},
+      {id:"g13",name:"Population & Human Geography",days:"49",dayCount:1,tasks:["Read NCERT Class 12 Ch 1-2","Note: Census 2011 key data, migration patterns, urbanization trends","Solve 25 MCQs","Revise"]},
+      {id:"g14",name:"Industries & Transport",days:"50–51",dayCount:2,tasks:["Read NCERT Class 12 Ch 6-8","Note: Location factors for industries, Major industrial regions, National Highways, Ports","Mark industrial regions on India map","Solve 30 MCQs"]},
+      {id:"g15",name:"World Political Geography & Key Regions",days:"52–53",dayCount:2,tasks:["Study atlas: Important straits, passes, countries, seas, gulfs","Note: Strategic waterways, island territories, disputed boundaries","Practice world political map (30 min daily)","Solve 30 MCQs on world geography"]},
+      {id:"g16",name:"Geography Full Revision & Map Practice",days:"54–55",dayCount:2,tasks:["Revise all Geography notes in sequence","Complete 2 blank map exercises (India + World)","Solve 60 mixed Geography MCQs (PYQs)","Mark weak areas for revision phase"]}
+    ]
+  },
+  {
+    id:"polity", name:"Polity", icon:"⚖️", color:"#5B7EC9", bg:"#020510", days:"56–80", totalDays:25,
+    chapters:[
+      {id:"p1",name:"Historical Background & Making of Constitution",days:"56",dayCount:1,tasks:["Read Laxmikanth Ch 1-2","Note: Acts leading to Constitution, Constituent Assembly composition & Committees","Solve 20 MCQs","Revise"]},
+      {id:"p2",name:"Preamble, Parts & Schedules",days:"57",dayCount:1,tasks:["Read Laxmikanth Ch 3-4","Note: Memorise all 12 Schedules content, Preamble keywords & cases","Solve 25 MCQs","Revise — Preamble is asked every 2-3 years"]},
+      {id:"p3",name:"Union & Territory, Citizenship",days:"58",dayCount:1,tasks:["Read Laxmikanth Ch 5-6","Note: State reorganization process, Citizenship acquisition/loss (5 methods)","Solve 25 MCQs","Revise"]},
+      {id:"p4",name:"Fundamental Rights",days:"59–60",dayCount:2,tasks:["Read Laxmikanth Ch 7 + landmark judgment summaries","Note: All 6 FRs, exceptions, Writs — types, purpose & which court issues","Solve 45 MCQs (PYQ extremely heavy on this topic)","Make table: Right → Article → Exceptions → Key Case"]},
+      {id:"p5",name:"DPSP & Fundamental Duties",days:"61",dayCount:1,tasks:["Read Laxmikanth Ch 8-9","Note: Justiciability debate, Minerva Mills case, all 11 Fundamental Duties","Solve 25 MCQs","Revise"]},
+      {id:"p6",name:"Parliament — Structure & Functions",days:"62–63",dayCount:2,tasks:["Read Laxmikanth Ch 22-26","Note: Composition, powers, sessions, types of bills, joint sitting, Speaker's role","Solve 40 MCQs (very high frequency topic)","Make flowchart: Types of Bills → Passage process"]},
+      {id:"p7",name:"President & Vice President",days:"64",dayCount:1,tasks:["Read Laxmikanth Ch 17-18","Note: Electoral college, powers (executive/legislative/judicial/emergency), veto types, pardoning","Solve 30 MCQs","Revise"]},
+      {id:"p8",name:"PM & Council of Ministers",days:"65",dayCount:1,tasks:["Read Laxmikanth Ch 19-21","Note: Article 75, collective responsibility, Cabinet vs Council of Ministers","Solve 25 MCQs","Revise"]},
+      {id:"p9",name:"Supreme Court & Judicial Review",days:"66–67",dayCount:2,tasks:["Read Laxmikanth Ch 34-35","Note: Jurisdiction types, PIL, Basic Structure Doctrine, landmark cases list","Solve 40 MCQs","Revise"]},
+      {id:"p10",name:"State Legislature & Executive",days:"68",dayCount:1,tasks:["Read Laxmikanth Ch 32-33","Note: Governor's powers, State legislature differences from Parliament","Solve 25 MCQs","Revise"]},
+      {id:"p11",name:"High Courts & Subordinate Courts",days:"69",dayCount:1,tasks:["Read Laxmikanth Ch 36-37","Note: Original/appellate jurisdiction, contempt powers, transfer of judges","Solve 25 MCQs","Revise"]},
+      {id:"p12",name:"Centre-State Relations & Federalism",days:"70–71",dayCount:2,tasks:["Read Laxmikanth Ch 14-16","Note: 3 lists (Union/State/Concurrent), Article 356, Sarkaria Commission recommendations","Solve 35 MCQs","Revise — Cooperative Federalism is contemporary angle"]},
+      {id:"p13",name:"Emergency Provisions",days:"72",dayCount:1,tasks:["Read Laxmikanth Ch 38","Note: 3 types of Emergency — grounds, effects on FRs, duration, revocation process","Solve 30 MCQs","Make comparison table for all 3 emergencies"]},
+      {id:"p14",name:"Local Self Government",days:"73",dayCount:1,tasks:["Read Laxmikanth Ch 40-41","Note: 73rd & 74th Amendments, Gram Sabha vs Gram Panchayat, Ward Committee, DPC","Solve 25 MCQs","Revise"]},
+      {id:"p15",name:"Constitutional Bodies",days:"74–75",dayCount:2,tasks:["Read Laxmikanth Ch 43-50 (EC, CAG, UPSC, Finance Commission, AG, Advocate General etc.)","Note: Appointment, removal, powers for EACH body","Solve 40 MCQs (highest frequency Polity topic!)","Make table: Body → Article → Appointment → Removal → Powers"]},
+      {id:"p16",name:"Non-Constitutional Bodies & Tribunals",days:"76",dayCount:1,tasks:["Read Laxmikanth Ch 51-55 (NITI Aayog, NHRCs, CBI, CVC, NGT etc.)","Note: Set-up authority, composition, jurisdiction for each","Solve 30 MCQs","Revise"]},
+      {id:"p17",name:"Constitutional Amendments & Basic Structure",days:"77",dayCount:1,tasks:["Read Laxmikanth Ch 12","Note: Key amendments — 42nd, 44th, 52nd, 61st, 73rd, 74th, 86th, 101st, 103rd","Solve 30 MCQs","Revise Kesavananda Bharati case"]},
+      {id:"p18",name:"Polity Full Revision & Mock",days:"78–80",dayCount:3,tasks:["Day 78-79: Revise all Polity notes chapter by chapter","Day 80: Solve 100 Polity MCQs (mixed PYQs 2011-2024)","Identify weak chapters & re-read targeted sections","Make 1-page summary sheet per major chapter"]}
+    ]
+  },
+  {
+    id:"economy", name:"Economy", icon:"📈", color:"#A06BC0", bg:"#0D0214", days:"81–105", totalDays:25,
+    chapters:[
+      {id:"ec1",name:"Basic Macro & Micro Economics",days:"81–82",dayCount:2,tasks:["Read NCERT Class 12 Macro Economics Ch 1-3 + Ramesh Singh Ch 1","Note: GDP, GNP, NNP, NI concepts, Demand-Supply curves, elasticity","Solve 30 MCQs","Revise"]},
+      {id:"ec2",name:"National Income & GDP Concepts",days:"83",dayCount:1,tasks:["Read Ramesh Singh Ch 2 + Economic Survey basics","Note: 3 methods of NI calculation, base year, deflators (WPI, CPI)","Solve 25 MCQs","Revise"]},
+      {id:"ec3",name:"Planning & NITI Aayog",days:"84",dayCount:1,tasks:["Read Ramesh Singh Ch on Planning + NITI Aayog overview","Note: Five Year Plan highlights, NITI Aayog composition & mandate","Solve 25 MCQs","Revise"]},
+      {id:"ec4",name:"Agriculture — Food Security & MSP",days:"85–86",dayCount:2,tasks:["Read Ramesh Singh Agriculture chapter + Economic Survey highlights","Note: Green Revolution, MSP crops list, FCI role, PDS, PM-KISAN, PM-AASHA","Solve 35 MCQs","Revise current government agriculture schemes"]},
+      {id:"ec5",name:"Industry & Infrastructure",days:"87",dayCount:1,tasks:["Read Ramesh Singh: Industry chapter","Note: Industrial policy evolution, MSME definition, Make in India, NIP, PM Gati Shakti","Solve 25 MCQs","Revise"]},
+      {id:"ec6",name:"Banking System & RBI",days:"88–89",dayCount:2,tasks:["Read Ramesh Singh Banking chapter + RBI website overview","Note: Functions of RBI, types of banks, NPA, Basel norms, SARFAESI Act","Solve 35 MCQs (very high frequency topic)","Make flowchart: Money creation & RBI control tools"]},
+      {id:"ec7",name:"Monetary Policy & Inflation",days:"90",dayCount:1,tasks:["Read Ramesh Singh Ch on Monetary Policy","Note: Repo, Reverse Repo, CRR, SLR, LAF, MSF, Inflation targeting (MPC)","Solve 30 MCQs","Revise"]},
+      {id:"ec8",name:"Fiscal Policy — Budget, Taxes & Deficit",days:"91–92",dayCount:2,tasks:["Read Ramesh Singh Ch on Budget + latest Union Budget key highlights","Note: Types of budgets, FRBM Act, fiscal/revenue/primary deficit, GST structure & slabs","Solve 35 MCQs","Revise budget terminology & tax structure"]},
+      {id:"ec9",name:"Capital Market & Stock Exchange",days:"93",dayCount:1,tasks:["Read Ramesh Singh + SEBI, NSE, BSE overview","Note: Primary vs Secondary market, FDI vs FII vs FPI, derivatives basics","Solve 25 MCQs","Revise"]},
+      {id:"ec10",name:"Poverty, Unemployment & Social Sector",days:"94–95",dayCount:2,tasks:["Read Ramesh Singh Ch on Poverty + Human Development Index","Note: Poverty lines (Tendulkar, Rangarajan), MGNREGA, Ayushman Bharat, NEP 2020","Solve 35 MCQs","Revise all welfare scheme names & implementing bodies"]},
+      {id:"ec11",name:"Foreign Trade & Balance of Payments",days:"96",dayCount:1,tasks:["Read Ramesh Singh: External Sector chapter","Note: BoP components, Current Account Deficit, trade policy, SEZs, FTAs","Solve 25 MCQs","Revise"]},
+      {id:"ec12",name:"International Economic Institutions",days:"97–98",dayCount:2,tasks:["Read Ramesh Singh: International Economy chapter","Note: IMF, World Bank Group (5 arms), WTO, ADB, AIIB, NDB — mandate & India's role","Solve 35 MCQs","Make table: Institution → HQ → Purpose → India's membership"]},
+      {id:"ec13",name:"Economic Indices, Reports & Current Affairs",days:"99–100",dayCount:2,tasks:["Compile list: HDI, GHI, WCI, Ease of Doing Business, Global Competitiveness Index, WEF reports","Read Economic Survey Part A key takeaways (current year)","Solve 30 MCQs on indices, reports & international rankings","Update notes with India's latest rankings"]},
+      {id:"ec14",name:"Economy Full Revision & Mock",days:"101–105",dayCount:5,tasks:["Day 101-102: Revise all Economy notes systematically","Day 103: Solve 100 Economy MCQs (PYQs 2011-2024)","Day 104: Weak area re-reading & targeted practice","Day 105: Economy current affairs + latest schemes revision"]}
+    ]
+  },
+  {
+    id:"environment", name:"Environment", icon:"🌿", color:"#5CAF73", bg:"#02100A", days:"106–125", totalDays:20,
+    chapters:[
+      {id:"en1",name:"Basic Ecology — Food Chains & Energy Flow",days:"106",dayCount:1,tasks:["Read NCERT Class 12 Biology Ch 13-14 + Shankar IAS Environment Ch 1","Note: Food chains, food web, trophic levels, ecological pyramids, nutrient cycles (C, N, P)","Solve 25 MCQs","Revise"]},
+      {id:"en2",name:"Ecosystems — Types & Functions",days:"107–108",dayCount:2,tasks:["Read Shankar IAS Environment Ch 2-3","Note: Aquatic & terrestrial ecosystems, wetlands, mangroves, coral reefs — functions & threats","Solve 30 MCQs","Revise"]},
+      {id:"en3",name:"Biodiversity — Types, Threats & Hotspots",days:"109–110",dayCount:2,tasks:["Read Shankar IAS Ch 4-5","Note: 3 types of biodiversity, 36 global hotspots (India's 4 hotspots), IUCN threat categories","Solve 35 MCQs","Mark India's 4 biodiversity hotspots on map"]},
+      {id:"en4",name:"Protected Areas — NPs, Sanctuaries, BRs",days:"111–112",dayCount:2,tasks:["Read Shankar IAS + Wildlife Protection Act 1972 summary","Note: Difference between NP/WS/Biosphere Reserve/Community Reserve, UNESCO BRs in India, all Tiger Reserves","Solve 35 MCQs (asked every year — know all Tiger Reserves!)","Practice map: Mark all Tiger Reserves in India"]},
+      {id:"en5",name:"Endangered Species — CITES & IUCN Red List",days:"113",dayCount:1,tasks:["Read Shankar IAS + current Species in News compilation","Note: Schedule I WPA animals, CITES 3 appendices & examples, India-specific endangered species","Solve 25 MCQs","Update notes with species recently in news"]},
+      {id:"en6",name:"Environmental Pollution",days:"114–115",dayCount:2,tasks:["Read Shankar IAS Ch 6-7","Note: Air (NAAQS, AQI categories), Water (BOD, COD), Soil, Noise, e-waste, micro-plastics","Solve 35 MCQs","Note relevant Indian laws: Air Act 1981, Water Act 1974, EPA 1986"]},
+      {id:"en7",name:"Climate Change — Causes, Effects & Solutions",days:"116–117",dayCount:2,tasks:["Read Shankar IAS Ch 8 + IPCC basics","Note: Greenhouse gases, GWP values, carbon cycle, feedback mechanisms, India's commitments","Solve 35 MCQs","Note India's NDC targets & NAPCC 8 missions"]},
+      {id:"en8",name:"Environmental Laws & Policies (India)",days:"118–119",dayCount:2,tasks:["Read Shankar IAS + PRS Legislative Research summaries","Note: Forest Act 1927, Wildlife Act 1972, EPA 1986, EIA notification, CAMPA, Van Dhan Vikas","Solve 30 MCQs","Make table: Law → Year → Key Provisions → Recent Amendments"]},
+      {id:"en9",name:"International Environmental Conventions",days:"120–121",dayCount:2,tasks:["Read Shankar IAS Ch 9-10","Note: UNFCCC/Kyoto/Paris Agreement, CBD/Nagoya Protocol, Basel/Rotterdam/Stockholm, Ramsar, CITES","Solve 35 MCQs (among the highest frequency Environment topics!)","Make table: Convention → Issue Addressed → Year → India's Status"]},
+      {id:"en10",name:"Environmental Bodies & Organisations",days:"122",dayCount:1,tasks:["Read Shankar IAS + current news on these bodies","Note: UNEP, IPCC, IPBES, GEF, National Green Tribunal (NGT), MoEFCC","Solve 25 MCQs","Revise"]},
+      {id:"en11",name:"Environment Full Revision & Mock",days:"123–125",dayCount:3,tasks:["Day 123: Revise all Environment notes systematically","Day 124: Solve 80 mixed Environment MCQs (PYQs)","Day 125: Species + conventions in recent news update","Make 1-page cheat sheet: All conventions at a glance"]}
+    ]
+  },
+  {
+    id:"scitech", name:"Science & Tech", icon:"🔬", color:"#E07B54", bg:"#140502", days:"126–145", totalDays:20,
+    chapters:[
+      {id:"st1",name:"Physics — Units, Motion, Heat, Sound, Light",days:"126–127",dayCount:2,tasks:["Read NCERT Class 8-10 Physics (relevant chapters) + Spectrum Science & Tech","Note: SI units, electromagnetic spectrum, nuclear fission/fusion, semiconductors, superconductors","Solve 30 MCQs","Revise"]},
+      {id:"st2",name:"Chemistry — Elements, Acids & Common Compounds",days:"128",dayCount:1,tasks:["Read NCERT Class 8-10 Chemistry basics","Note: Periodic table trends, acids/bases/salts, polymers, fertilizers, common explosives","Solve 25 MCQs","Revise"]},
+      {id:"st3",name:"Biology — Cell, Genetics & Evolution",days:"129–130",dayCount:2,tasks:["Read NCERT Class 9-12 Biology (relevant chapters)","Note: Cell organelles, Mitosis/Meiosis differences, DNA replication, Mendel's laws, Evolution theories","Solve 30 MCQs","Revise"]},
+      {id:"st4",name:"Human Body — Systems & Diseases",days:"131–132",dayCount:2,tasks:["Read NCERT Class 9-12 Biology (body systems) + current disease news","Note: All organ systems, vitamins & deficiencies, communicable vs non-communicable diseases","Solve 35 MCQs (high frequency — diseases appear every year!)","Revise vaccines, recent outbreaks & zoonotic diseases"]},
+      {id:"st5",name:"Biotechnology & Agriculture Science",days:"133",dayCount:1,tasks:["Read NCERT Class 12 Biology Ch 11-12 + Spectrum","Note: GMO crops, Bt cotton, tissue culture, biofortification, GI tags & their significance","Solve 25 MCQs","Revise"]},
+      {id:"st6",name:"Space Technology — ISRO & Global Missions",days:"134–135",dayCount:2,tasks:["Read Spectrum Sci-Tech + ISRO official website overview","Note: Types of satellites, orbital types, all ISRO missions (Chandrayaan, Mangalyaan, Gaganyaan, Aditya-L1)","Solve 35 MCQs","Update with latest ISRO/NASA/ESA mission news"]},
+      {id:"st7",name:"Defence Technology — Missiles & Nuclear",days:"136",dayCount:1,tasks:["Read Spectrum + DRDO overview","Note: IGMDP missiles (Prithvi, Agni, BrahMos, Astra, Nag), India's nuclear doctrine, submarine-launched systems","Solve 25 MCQs","Revise"]},
+      {id:"st8",name:"Information Technology — AI, Cyber & Internet",days:"137–138",dayCount:2,tasks:["Read Spectrum IT chapter + current affairs digest","Note: AI/ML basics, 5G, blockchain, cybersecurity laws, IT Act 2000, CERT-In role","Solve 30 MCQs","Note GoI digital initiatives: Digital India, CoWIN, DigiLocker, UPI"]},
+      {id:"st9",name:"Biotechnology — GMO, Stem Cells & Vaccines",days:"139–140",dayCount:2,tasks:["Read Spectrum + NCERT Class 12 Biology Ch 12","Note: mRNA vaccines, CRISPR-Cas9, gene therapy, cloning types, stem cell categories","Solve 30 MCQs","Update with recent biotech breakthroughs in news"]},
+      {id:"st10",name:"Energy — Conventional & Non-Conventional",days:"141",dayCount:1,tasks:["Read Spectrum + Ministry of New & Renewable Energy highlights","Note: Nuclear power plants in India, solar (PLI scheme), wind, green hydrogen mission, PM KUSUM","Solve 25 MCQs","Revise"]},
+      {id:"st11",name:"Science & Tech Full Revision & Mock",days:"142–145",dayCount:4,tasks:["Day 142-143: Revise all S&T notes systematically","Day 144: Solve 80 S&T MCQs (PYQs 2011-2024)","Day 145: Current affairs update in S&T domain","Make cheat sheet: ISRO Missions, DRDO Missiles, Recent Science News"]}
+    ]
+  },
+  {
+    id:"csat", name:"CSAT (Paper 2)", icon:"🧩", color:"#C9A63A", bg:"#100E02", days:"146–165", totalDays:20,
+    chapters:[
+      {id:"cs1",name:"Reading Comprehension — Strategies",days:"146–148",dayCount:3,tasks:["Read RS Aggarwal CSAT / Arihant CSAT comprehension section","Practice: Read 3 passages daily & answer questions under timed conditions","Note: Elimination strategy, inference vs explicitly stated","Solve 2 full comprehension sets daily (each set = 4-5 questions)"]},
+      {id:"cs2",name:"Basic Numeracy — Number System & Percentage",days:"149–150",dayCount:2,tasks:["Read RS Aggarwal Quantitative Aptitude Ch 1-5","Practice: 30 number system + percentage problems daily","Note: Shortcuts for percentage calculations, profit & loss","Revise"]},
+      {id:"cs3",name:"Ratio, Proportion & Averages",days:"151",dayCount:1,tasks:["Read RS Aggarwal Ch 6-8","Practice 30 problems","Note key formulas","Revise"]},
+      {id:"cs4",name:"Time & Work, Speed Distance & Time",days:"152–153",dayCount:2,tasks:["Read RS Aggarwal Ch 11-13","Practice 40 problems per day","Note: Relative speed, pipe & cistern shortcuts, trains","Revise"]},
+      {id:"cs5",name:"Data Interpretation — Charts & Tables",days:"154–155",dayCount:2,tasks:["Practice DI sets from Arihant CSAT / previous UPSC CSAT papers","Do 3 DI sets per day (Bar chart, Line graph, Pie chart, Table)","Note: Approximation tricks to solve quickly (CSAT DI needs speed)","Timed practice: 15 minutes per DI set strictly"]},
+      {id:"cs6",name:"Logical Reasoning — Syllogisms & Arrangements",days:"156–158",dayCount:3,tasks:["Read RS Aggarwal Verbal & Non-Verbal Reasoning","Practice: Seating arrangements, blood relations, syllogisms (30/day)","Note: Venn diagram method for syllogisms, grid method for arrangements","Solve all previous CSAT PYQs on reasoning"]},
+      {id:"cs7",name:"Analytical Ability & Decision Making",days:"159–160",dayCount:2,tasks:["Practice from Arihant CSAT / TMH CSAT manual","Solve 20 decision-making scenarios daily","Note: Apply empathy + rules + precedent — no absolute right answer","Revise approach strategies for ethical dilemmas"]},
+      {id:"cs8",name:"English Language Comprehension",days:"161",dayCount:1,tasks:["Read 2-3 English passages from The Hindu / Frontline editorials","Practice: Para jumbles, sentence completion (20 questions)","Note: Vocabulary in context, not rote learning","Revise"]},
+      {id:"cs9",name:"CSAT Full Mock Tests",days:"162–165",dayCount:4,tasks:["Day 162: Full CSAT Mock Test 1 — 80 questions in 2 hours (exam conditions!)","Day 163: Deep analysis + targeted weak area practice","Day 164: Full CSAT Mock Test 2","Day 165: Analysis + final revision of formulas & test-taking strategies"]}
+    ]
+  },
+  {
+    id:"revision", name:"Revision & Mocks", icon:"🎯", color:"#E05C5C", bg:"#140202", days:"166–200", totalDays:35,
+    chapters:[
+      {id:"r1",name:"History Revision",days:"166–168",dayCount:3,tasks:["Go through all History notes & 1-page summary sheets","Solve 100 History MCQs (PYQs 2011-2024)","Mark wrong answers & re-read those specific topics","Revise Art & Culture (Nitin Singhania) — appears every year"]},
+      {id:"r2",name:"Geography Revision",days:"169–171",dayCount:3,tasks:["Revise all Geography notes systematically","Do 2 map exercises (India physical + World political)","Solve 80 Geography MCQs","Focus on Climate, Rivers, Industries & World Geography"]},
+      {id:"r3",name:"Polity Revision",days:"172–174",dayCount:3,tasks:["Revise Laxmikanth notes chapter by chapter with your 1-pagers","Solve 100 Polity MCQs (PYQs)","Focus on Constitutional Bodies, Emergency, Amendments","Review recent Constitutional/Parliamentary news (bills passed, SC judgments)"]},
+      {id:"r4",name:"Economy Revision",days:"175–177",dayCount:3,tasks:["Revise all Economy notes + Economic Survey highlights","Solve 80 Economy MCQs","Focus: Banking system, Budget terms, International Bodies","Review latest Government schemes & their implementing bodies"]},
+      {id:"r5",name:"Environment & Science Revision",days:"178–181",dayCount:4,tasks:["Day 178-179: Revise Environment notes + conventions cheat sheet","Day 180-181: Revise S&T notes + update with current news","Solve 60 MCQs each subject","Focus on species/missions/technologies recently in news"]},
+      {id:"r6",name:"Current Affairs — Last 6 Months Digest",days:"182–186",dayCount:5,tasks:["Day 182-183: Read monthly current affairs compilation (Vision IAS / Insights IAS)","Day 184: Government Schemes mega-revision (name, ministry, beneficiary, year)","Day 185: International Relations & Global Events summary","Day 186: Science, Tech, Space, Defence current affairs final update"]},
+      {id:"r7",name:"Full Prelims Mock Test 1",days:"187",dayCount:1,tasks:["Take Full GS Paper 1 mock — 100 questions in 2 hours (strict exam conditions)","Take Full CSAT Paper 2 mock — 80 questions in 2 hours","Score both papers and calculate cut-off estimate","Note every wrong answer with its topic for analysis"]},
+      {id:"r8",name:"Post-Mock 1 Analysis & Targeted Revision",days:"188–190",dayCount:3,tasks:["Analyse Mock Test 1 errors — categorize by subject & topic","Revise all weak topics identified from Mock 1","Redo wrong MCQs after re-reading the relevant section","Maintain error log with correct answer + explanation"]},
+      {id:"r9",name:"Full Prelims Mock Test 2",days:"191",dayCount:1,tasks:["Take Full GS Paper 1 mock — 100 questions in 2 hours","Take Full CSAT Paper 2 mock","Compare score with Mock 1 to track improvement","Deep analysis: Which subject dropped/improved?"]},
+      {id:"r10",name:"Post-Mock 2 Analysis & Final Push",days:"192–195",dayCount:4,tasks:["Targeted revision of weak areas identified in Mock 2","Revise all 1-page subject summaries (your core weapon in final days)","Practice PYQs from last 3 years (2022, 2023, 2024)","Fill any current affairs gaps still remaining"]},
+      {id:"r11",name:"Full Prelims Mock Test 3",days:"196",dayCount:1,tasks:["Take Full GS Paper 1 mock — aim for 100+ marks","Take Full CSAT Paper 2 mock — confirm qualifying score","Evaluate time management & guess/skip strategy","Final weak area identification before exam"]},
+      {id:"r12",name:"Final 4 Days — Light Revision & Confidence",days:"197–200",dayCount:4,tasks:["Day 197: Revise important 1-pagers — Polity + Economy","Day 198: Revise Geography maps + Environment conventions summary","Day 199: Light revision of History + Science current affairs","Day 200: Rest, review key facts only, eat well, sleep early — YOU ARE READY! 🎯"]}
+    ]
+  }
+];
+
+// STATE
+let completed = {};
+let activeSubject = "history";
+let expanded = {};
+
+function save() {
+  try { localStorage.setItem("upsc_tracker_v1", JSON.stringify(completed)); } catch(e){}
+}
+function load() {
+  try {
+    const d = localStorage.getItem("upsc_tracker_v1");
+    if (d) completed = JSON.parse(d);
+  } catch(e){}
+}
+
+function taskKey(cid, ti) { return cid+"_"+ti; }
+
+function subjectProgress(sub) {
+  let done=0,total=0;
+  sub.chapters.forEach(ch => ch.tasks.forEach((_,i) => { total++; if(completed[taskKey(ch.id,i)]) done++; }));
+  return {done,total,pct:total>0?Math.round(done/total*100):0};
+}
+function chapterProgress(ch) {
+  const done = ch.tasks.filter((_,i)=>completed[taskKey(ch.id,i)]).length;
+  return {done,total:ch.tasks.length,pct:Math.round(done/ch.tasks.length*100)};
+}
+function overallProgress() {
+  let done=0,total=0;
+  SUBJECTS.forEach(s=>{ const p=subjectProgress(s); done+=p.done; total+=p.total; });
+  return {done,total,pct:total>0?Math.round(done/total*100):0};
+}
+
+function renderHeader() {
+  const ov = overallProgress();
+  document.getElementById("ring-pct").textContent = ov.pct+"%";
+  document.getElementById("done-count").textContent = ov.done;
+  document.getElementById("total-count").textContent = ov.total;
+  const circumference = 2*Math.PI*52;
+  const dash = (ov.pct/100)*circumference;
+  document.getElementById("ring-circle").setAttribute("stroke-dasharray", `${dash} ${circumference}`);
+
+  // Color bar
+  const bar = document.getElementById("color-bar");
+  bar.innerHTML = SUBJECTS.map(sub=>{
+    const p=subjectProgress(sub);
+    const w=(sub.totalDays/200*100).toFixed(1);
+    return `<div class="color-seg" style="width:${w}%;background:${sub.color};opacity:${p.pct>0?1:0.18}" title="${sub.name}: ${p.pct}%"></div>`;
+  }).join("");
+
+  // Legend
+  const leg = document.getElementById("legend");
+  leg.innerHTML = SUBJECTS.map(sub=>{
+    const p=subjectProgress(sub);
+    return `<div class="legend-item"><div class="legend-dot" style="background:${sub.color}"></div><span class="legend-label">${sub.name} ${p.pct}%</span></div>`;
+  }).join("");
+}
+
+function renderSidebar() {
+  const sb = document.getElementById("sidebar");
+  sb.innerHTML = SUBJECTS.map(sub=>{
+    const p=subjectProgress(sub);
+    const isActive=sub.id===activeSubject;
+    return `
+    <button class="sub-btn ${isActive?"active":""}" data-id="${sub.id}" style="--accent-color:${sub.color};${isActive?"background:"+sub.bg+";" : ""}border-left-color:${isActive?sub.color:"transparent"}">
+      <div class="sub-progress-row">
+        <div>
+          <div class="sub-name" style="color:${isActive?sub.color:"#888"};font-weight:${isActive?600:400}">${sub.icon} ${sub.name}</div>
+          <div class="sub-days-label">Days ${sub.days}</div>
+        </div>
+        <div class="sub-pct" style="color:${p.pct===100?"#5CAF73":"#555"}">${p.pct}%</div>
+      </div>
+      <div class="sub-bar"><div class="sub-bar-fill" style="width:${p.pct}%;background:${sub.color}"></div></div>
+    </button>`;
+  }).join("");
+
+  sb.querySelectorAll(".sub-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      activeSubject=btn.dataset.id;
+      renderSidebar();
+      renderMain();
+    });
+  });
+}
+
+function renderMain() {
+  const sub = SUBJECTS.find(s=>s.id===activeSubject);
+  const sp = subjectProgress(sub);
+  const main = document.getElementById("main");
+
+  main.innerHTML = `
+  <div class="subj-header">
+    <div>
+      <div class="subj-title" style="color:${sub.color}">${sub.icon} ${sub.name}</div>
+      <div class="subj-meta">Days ${sub.days} &nbsp;·&nbsp; ${sub.totalDays} days &nbsp;·&nbsp; ${sub.chapters.length} chapters</div>
+    </div>
+    <div>
+      <div class="subj-pct-big" style="color:${sub.color}">${sp.pct}%</div>
+      <div class="subj-pct-sub">SUBJECT PROGRESS</div>
+    </div>
+  </div>
+  <div class="tip-box">
+    💡 <strong>Daily Ritual:</strong> Read 30 min current affairs (The Hindu / PIB) every morning &nbsp;·&nbsp; Revise previous day's notes before starting new topic &nbsp;·&nbsp; Maintain a separate PYQ error log
+  </div>
+  <div class="chapters" id="chapters-list">
+    ${sub.chapters.map(ch=>{
+      const cp=chapterProgress(ch);
+      const isDone=cp.pct===100;
+      const isExpanded=!!expanded[ch.id];
+      return `
+      <div class="ch-card ${isDone?"done":""}" id="card-${ch.id}" style="${isDone?"border-color:"+sub.color+"44;":""}">
+        <button class="ch-head" data-ch="${ch.id}">
+          <div class="ch-circle" style="border-color:${isDone?sub.color:"#333"};background:${isDone?sub.color:"transparent"}">${isDone?"✓":""}</div>
+          <div class="ch-info">
+            <div class="ch-name" style="color:${isDone?sub.color:"#DDD"}">${ch.name}</div>
+            <div class="ch-days">Days ${ch.days} &nbsp;·&nbsp; ${ch.dayCount} day${ch.dayCount>1?"s":""}</div>
+          </div>
+          <div class="ch-right">
+            <div>
+              <div class="ch-count" style="color:${cp.pct===100?sub.color:"#666"}">${cp.done}/${cp.total}</div>
+              <div class="ch-mini-bar"><div class="ch-mini-fill" style="width:${cp.pct}%;background:${sub.color}"></div></div>
+            </div>
+            <div class="ch-arrow ${isExpanded?"open":""}">▶</div>
+          </div>
+        </button>
+        <div class="task-list" id="tasks-${ch.id}" style="display:${isExpanded?"block":"none"}">
+          ${ch.tasks.map((task,ti)=>{
+            const done=!!completed[taskKey(ch.id,ti)];
+            return `
+            <div class="task-row" data-ch="${ch.id}" data-ti="${ti}">
+              <div class="task-check" style="border-color:${done?sub.color:"#333"};background:${done?sub.color:"transparent"}">${done?"✓":""}</div>
+              <div class="task-text ${done?"done":""}">${task}</div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`;
+    }).join("")}
+  </div>`;
+
+  // Chapter toggle
+  main.querySelectorAll(".ch-head").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const cid=btn.dataset.ch;
+      expanded[cid]=!expanded[cid];
+      const tl=document.getElementById("tasks-"+cid);
+      const arrow=btn.querySelector(".ch-arrow");
+      tl.style.display=expanded[cid]?"block":"none";
+      arrow.classList.toggle("open",expanded[cid]);
+    });
+  });
+
+  // Task toggle
+  main.querySelectorAll(".task-row").forEach(row=>{
+    row.addEventListener("click",()=>{
+      const cid=row.dataset.ch, ti=parseInt(row.dataset.ti);
+      const key=taskKey(cid,ti);
+      completed[key]=!completed[key];
+      save();
+      renderHeader();
+      renderSidebar();
+      renderMain();
+      // Restore scroll
+      const el=document.getElementById("tasks-"+cid);
+      if(el) el.style.display="block";
+      expanded[cid]=true;
+    });
+  });
+}
+
+// INIT
+load();
+renderHeader();
+renderSidebar();
+renderMain();
+</script>
+</body>
+</html>
